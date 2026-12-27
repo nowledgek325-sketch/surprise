@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your sunflower road</title>
+<meta name="claude:search" content="A cheerful one-page website with sunflowers, a moving motorbike, mountains and nature. Visitors can plant sunflowers, let a heavy thought drift away and read a cheer from Himani.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#bfe3f2;--bg:#fffbea;--ink:#203a2b;--leaf:#3f7d45;--sun:#ffc21c;--seed:#5a3516;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--sky:#17304a;--bg:#10231a;--ink:#f6f1d8;--leaf:#83bd7a}}
+:root[data-theme=dark]{color-scheme:dark;--sky:#17304a;--bg:#10231a;--ink:#f6f1d8;--leaf:#83bd7a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.7 Nunito,system-ui,sans-serif;text-align:center}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.15}
+h1{font-size:clamp(2.4rem,9vw,4.6rem)}h2{font-size:1.9rem;margin-bottom:12px}
+header{background:var(--sky);padding-top:56px;overflow:hidden}
+header p{padding:12px 20px}
+.scene{position:relative;height:250px}
+.hill{position:absolute;bottom:40px;width:70%;height:150px;background:var(--leaf);clip-path:polygon(0 100%,45% 0,62% 35%,74% 18%,100% 100%)}
+.road{position:absolute;bottom:0;width:100%;height:46px;background:#55504a}
+.road:after{content:"";position:absolute;top:21px;width:100%;border-top:4px dashed var(--sun)}
+.bike{position:absolute;bottom:14px;z-index:2;font-size:64px;animation:ride 11s linear infinite}
+@keyframes ride{from{left:105%}to{left:-25%}}
+section{max-width:620px;margin:auto;padding:52px 22px}
+.f{display:inline-block;width:1em;height:1em;position:relative;font-size:74px;margin:8px;animation:bloom .7s ease-out}
+.f i{position:absolute;left:41%;top:0;width:18%;height:50%;background:var(--sun);border-radius:50%;transform-origin:50% 100%}
+.f b{position:absolute;inset:29%;background:var(--seed);border-radius:50%}
+@keyframes bloom{from{transform:scale(0) rotate(-120deg)}}
+button{font:700 1rem Nunito,sans-serif;background:var(--sun);color:#2b1d05;border:0;border-radius:99px;padding:13px 26px;margin-top:14px;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--leaf);outline-offset:3px}
+textarea{width:100%;min-height:110px;padding:14px;border:2px dashed var(--leaf);border-radius:16px;background:transparent;color:inherit;font:inherit}
+textarea.go{animation:fly 1.6s ease-in forwards}
+@keyframes fly{to{transform:translateY(-160px) rotate(8deg) scale(.4);opacity:0}}
+.letter{background:var(--sun);color:#2b1d05;border-radius:120px 120px 20px 20px;padding:54px 26px 36px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}.bike{left:45%}}
+</style>
+</head>
+<body>
+<header>
+<h1>Keep facing the sun</h1>
+<p>For the boy who loves sunflowers, long rides and open skies.</p>
+<div class="scene" aria-hidden="true">
+<div class="hill" style="left:-12%"></div><div class="hill" style="right:-15%;height:190px;opacity:.75"></div>
+<div class="road"></div><div class="bike">🏍️</div>
+</div>
+</header>
+
+<section>
+<h2>Feeling a bit lost?</h2>
+<p>That’s okay. Some of the best roads aren’t on the map. You don’t need the whole route today. Just the next turn.</p>
+</section>
+
+<section>
+<h2>Say it here</h2>
+<p>Whatever feels unheard, write it down. Then let the wind take it. Nothing is saved or sent.</p>
+<textarea id="t" aria-label="Your thoughts" placeholder="Today I feel..."></textarea>
+<button id="go">Let the wind take it</button>
+<p id="msg" aria-live="polite"></p>
+</section>
+
+<section>
+<h2>Grow your own field</h2>
+<p>Plant one for every small good thing: a ride, a song, a good meal, a call with a friend.</p>
+<div id="field"></div>
+<button id="plant">Plant a sunflower</button>
+</section>
+
+<section>
+<h2>Roads waiting for you</h2>
+<p>🏔️ A sunrise from a hilltop<br>🌊 A ride along the coast<br>🌳 A quiet morning under big trees<br>🌻 A sunflower field in full bloom<br>🗺️ A town you’ve never heard of</p>
+</section>
+
+<section>
+<h2>Catch the sunflower</h2>
+<p>Tap as many sunflowers as you can in 20 seconds.</p>
+<p>Score: <b id="sc">0</b>, time left: <b id="tm">20</b></p>
+<div id="grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:auto"></div>
+<button id="start">Start game</button>
+<p id="end" aria-live="polite"></p>
+<script>
+(function(){
+const $=id=>document.getElementById(id);let at=-1,score=0,left=0,hop,tick;
+const cells=[...Array(9)].map((_,k)=>{const b=document.createElement('button');b.style.cssText='height:84px;margin:0;padding:0;font-size:40px;border-radius:18px;background:var(--leaf)';b.setAttribute('aria-label','empty patch');b.onclick=()=>{if(left&&k===at){$('sc').textContent=++score;move()}};$('grid').appendChild(b);return b});
+function set(k,on){cells[k].textContent=on?'\ud83c\udf3b':'';cells[k].setAttribute('aria-label',on?'sunflower':'empty patch')}
+function move(){let n;do{n=Math.floor(Math.random()*9)}while(n===at);if(at>=0)set(at,false);at=n;set(at,true);clearInterval(hop);hop=setInterval(move,900)}
+$('start').onclick=()=>{score=0;left=20;$('sc').textContent=0;$('tm').textContent=20;$('end').textContent='';$('start').hidden=true;move();
+tick=setInterval(()=>{$('tm').textContent=--left;if(!left){clearInterval(tick);clearInterval(hop);set(at,false);$('end').textContent='You caught '+score+'! Your field is looking brighter. \ud83c\udf3b';$('start').textContent='Play again';$('start').hidden=false}},1000)};
+})();
+</script>
+</section>
+
+<section class="letter">
+<h2>A cheer from Himani</h2>
+<p>Hey you! I’m cheering for you. Take your time, breathe deep and ride at your own pace. Your thoughts matter, and brighter days can grow again, just like your sunflowers. Keep going. I’m rooting for you! 🌻</p>
+<p><b>With lots of cheer,<br>Himani</b></p>
+</section>
+
+<script>
+const field=document.getElementById('field');
+function plant(){const f=document.createElement('span');f.className='f';f.setAttribute('role','img');f.setAttribute('aria-label','sunflower');
+for(let i=0;i<14;i++){const p=document.createElement('i');p.style.transform='rotate('+i*360/14+'deg)';f.appendChild(p)}
+f.appendChild(document.createElement('b'));field.appendChild(f)}
+plant();document.getElementById('plant').onclick=plant;
+const t=document.getElementById('t'),msg=document.getElementById('msg');
+document.getElementById('go').onclick=()=>{if(!t.value.trim()){msg.textContent='Write a few words first.';return}
+t.classList.add('go');msg.textContent='';
+setTimeout(()=>{t.value='';t.classList.remove('go');msg.textContent='Gone with the wind. You can breathe now. 🍃'},1600)};
+</script>
+</body>
+</html>
